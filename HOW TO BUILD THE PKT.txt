@@ -1,0 +1,31 @@
+HOW TO BUILD THE SMART AIRPORT .PKT (about 5 minutes)
+
+1. Open Cisco Packet Tracer (File > New).
+2. Menu: Extensions > Builder Code Editor (in some versions: Extensions > Scripting).
+   If it asks, allow the script engine to run.
+3. Open "PTBuilder_SmartAirport.js" in Notepad, copy everything, paste into the editor, press "Run".
+   Devices, cables, VLANs, SVIs, ACLs, NAT, trunks, port security and PC DHCP settings are created.
+4. Wait about a minute for link lights to turn green (click Fast Forward if needed).
+5. Do the one manual part: DHCP server (DHCP-DNS) > Services > DHCP, turn it ON, add pools:
+     CHECKIN  GW 10.10.10.1  DNS 10.10.70.10  Start 10.10.10.10  Mask 255.255.255.0
+     SECURITY GW 10.10.20.1  DNS 10.10.70.10  Start 10.10.20.10  Mask 255.255.255.0
+     GATES    GW 10.10.30.1  DNS 10.10.70.10  Start 10.10.30.10  Mask 255.255.255.0
+     BAGGAGE  GW 10.10.40.1  DNS 10.10.70.10  Start 10.10.40.10  Mask 255.255.255.0
+     OPS      GW 10.10.50.1  DNS 10.10.70.10  Start 10.10.50.10  Mask 255.255.255.0
+     GUEST    GW 10.10.60.1  DNS 10.10.70.10  Start 10.10.60.10  Mask 255.255.254.0
+   DHCP-DNS > Services > DNS: ON, add flights.airport.local -> 10.10.70.20.
+   FLIGHT-DB > Services > HTTP: ON.
+6. On each PC: Desktop > IP Configuration > choose DHCP (the script already set this; click again to refresh).
+7. Run the 8 tests from the report (ping, web page, ACL blocks) and screenshot them.
+8. File > Save as "Smart Airport.pkt" in this folder.
+
+Notes from the verified build:
+ - The DHCP server's default "serverPool" cannot be removed in Packet Tracer (Remove is greyed out). Leave it; it has no gateway/DNS and is unused.
+ - After the script runs, check the core switch: "show vlan brief" must show Fa0/10,11 in VLAN 70,
+   Fa0/13 in VLAN 60, Fa0/14 in VLAN 50, and Gi0/1 must be a routed port (192.168.100.2).
+   If not (the trunk/port lines at the end of the CORE-SW block sometimes do not apply), re-enter them
+   by hand in the CORE-SW CLI. Trunk lines must be "switchport trunk encapsulation dot1q" THEN "switchport mode trunk".
+ - BAGGAGE-IN needs the DHCP permit line (now in the script) or BAGGAGE-PC gets no address.
+ - If a PC shows "DHCP request failed", click Static then DHCP again after the links turn green.
+
+If a line errors: it is usually a port name that differs on your device model. Fix that name in the script and re-run on a fresh file.
